@@ -1,33 +1,42 @@
 {
   "schemaVersion": 1,
-  "id": "io.github.gdesoutter.proxmox",
-  "name": "Proxmox",
+  "id": "io.github.boyoyooo.proxmarchy",
+  "name": "Proxmarchy",
   "version": "0.1.0",
-  "author": "Guillaume Desoutter",
+  "author": "boyoyooo (fork of Guillaume Desoutter's omarchy-plugin-proxmox)",
   "license": "MIT",
-  "description": "Proxmox VE guest status, CPU and memory usage in the Omarchy bar.",
+  "description": "Proxmox VE guest status, start/stop/shutdown/reboot (via a scoped API token, no SSH), and console access, in the Omarchy bar.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
-    "displayName": "Proxmox",
-    "description": "Guest status and metrics from a Proxmox VE cluster",
+    "displayName": "Proxmarchy",
+    "description": "Guest status/metrics + power actions + console from a Proxmox VE cluster",
     "category": "System",
     "allowMultiple": true,
     "defaultSection": "right",
     "defaults": {
       "endpoint": "https://proxmox.example.com:8006",
       "credentialsFile": "",
+      "actionCredentialsFile": "",
       "caBundle": "",
       "interval": 15,
       "label": "",
-      "watchedGuests": []
+      "watchedGuests": [],
+      "sshUser": "root",
+      "spiceVms": [],
+      "terminal": "xdg-terminal-exec",
+      "browser": "chromium"
     },
     "schema": [
       { "key": "endpoint",        "type": "string", "label": "PVE API endpoint" },
-      { "key": "credentialsFile", "type": "string", "label": "Credentials file (blank = default)" },
+      { "key": "credentialsFile", "type": "string", "label": "Credentials file (blank = default, read-only PVEAuditor token)" },
+      { "key": "actionCredentialsFile", "type": "string", "label": "Credentials file for start/stop/shutdown/reboot (separate token, VM.PowerMgmt role only)" },
       { "key": "caBundle",        "type": "string", "label": "CA bundle path (blank = system store)" },
       { "key": "interval",        "type": "int",    "label": "Refresh interval (seconds)" },
-      { "key": "label",           "type": "string", "label": "Cluster label" }
+      { "key": "label",           "type": "string", "label": "Cluster label" },
+      { "key": "sshUser",         "type": "string", "label": "SSH user for console access only (root SSH access to the PVE host)" },
+      { "key": "terminal",        "type": "string", "label": "Terminal launcher for LXC console" },
+      { "key": "browser",         "type": "string", "label": "Browser command for VM noVNC fallback" }
     ]
   }
 }

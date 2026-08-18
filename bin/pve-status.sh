@@ -75,7 +75,7 @@ guests=$(printf '%s' "$raw" | jq -c '
           maxmem: (.maxmem // 0),
           uptime: (.uptime // 0),
           ostype: null }
-    ] | sort_by(.status != "running", (.name | ascii_downcase)) }
+    ] | sort_by(.type != "lxc", .status != "running", (.name | ascii_downcase)) }
 ' 2>/dev/null) || emit_error "unexpected API payload"
 
 # Guest OS type comes from the VM config, not from cluster/resources. It is a
@@ -105,4 +105,21 @@ while read -r node vmid; do
 done < <(printf '%s' "$guests" | jq -r '
   .guests[] | select(.type == "qemu") | "\(.node) \(.vmid)"')
 
-printf '%s\n' "$guests"
+# Host-level CPU/RAM/root-storage summary, shown above the guest list.
+host_json='null'
+if nodes_raw=$(pve_curl "${ENDPOINT%/}/api2/json/nodes" 5 2>&1); then
+  node_name=$(printf '%s' "$nodes_raw" | jq -r '.data[0].node // empty' 2>/dev/null)
+  if [[ -n "$node_name" ]] \
+     && status_raw=$(pve_curl "${ENDPOINT%/}/api2/json/nodes/${node_name}/status" 5 2>&1); then
+    host_json=$(printf '%s' "$status_raw" | jq -c --arg node "$node_name" '{
+      node: $node,
+      cpu: (.data.cpu // 0),
+      mem_used: (.data.memory.used // 0),
+      mem_total: (.data.memory.total // 0),
+      disk_used: (.data.rootfs.used // 0),
+      disk_total: (.data.rootfs.total // 0)
+    }' 2>/dev/null) || host_json='null'
+  fi
+fi
+
+printf '%s\n' "$guests" | jq -c --argjson host "$host_json" '. + {host: $host}'
