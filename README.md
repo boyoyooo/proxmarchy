@@ -13,7 +13,14 @@ with live metrics, action buttons, and console access. The widget turns to
 the bar's alert colour when the API is unreachable, or when a guest you
 explicitly watch is not running.
 
-![The Proxmarchy widget and its panel in the Omarchy bar](preview.png)
+<img src="docs/bar-widget.png" alt="Bar widget: guests running / total, per cluster" width="140">
+
+<table>
+<tr>
+<td><img src="docs/panel-proxyo.png" alt="Panel: host stats, guest list (LXC+QEMU), and action buttons" width="420"></td>
+<td><img src="docs/panel-proxmoxyo.png" alt="A second cluster, same widget, one instance per host" width="420"></td>
+</tr>
+</table>
 
 ## Features
 
