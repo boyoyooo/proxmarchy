@@ -109,7 +109,7 @@ done < <(printf '%s' "$guests" | jq -r '
 host_json='null'
 if nodes_raw=$(pve_curl "${ENDPOINT%/}/api2/json/nodes" 5 2>&1); then
   node_name=$(printf '%s' "$nodes_raw" | jq -r '.data[0].node // empty' 2>/dev/null)
-  if [[ -n "$node_name" ]] \
+  if [[ "$node_name" =~ ^[A-Za-z0-9._-]+$ ]] \
      && status_raw=$(pve_curl "${ENDPOINT%/}/api2/json/nodes/${node_name}/status" 5 2>&1); then
     host_json=$(printf '%s' "$status_raw" | jq -c --arg node "$node_name" '{
       node: $node,

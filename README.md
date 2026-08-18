@@ -274,6 +274,34 @@ before enabling the plugin.
 omarchy plugin remove io.github.boyoyooo.proxmarchy
 ```
 
+This only removes the plugin files — it does **not** revoke the credentials
+or trust it created during Setup. To fully clean up, also do the following.
+
+**Proxmox side** (on each host you configured):
+
+```sh
+pveum user delete omarchy@pve          # removes both API tokens (bar, actions) and their ACLs
+pveum role delete OmarchyPowerMgmt     # only if you set up the actions/power-management token
+```
+
+If you enabled console access (SSH), Setup step 5 (`ssh-copy-id`) installed
+your local public key in that node's `/root/.ssh/authorized_keys` — remove
+it there too (passwordless root access otherwise survives the plugin):
+
+```sh
+ssh root@your-node.example.com "sed -i '/<a distinctive fragment of your pubkey>/d' ~/.ssh/authorized_keys"
+```
+
+**Local side** (on the machine that ran Omarchy):
+
+```sh
+rm -rf ~/.config/omarchy/proxmox       # the two plaintext token files from Setup step 3
+rm -rf ~/.cache/omarchy-proxmox        # cached guest OS-type lookups
+sudo rm -f /etc/ca-certificates/trust-source/anchors/pve.crt   # the cluster CA trusted in Setup step 4
+sudo trust extract-compat
+ssh-keygen -R <your-proxmox-host>      # accepted host key, if you used console access
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE). Includes code from
